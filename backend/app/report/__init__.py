@@ -70,7 +70,7 @@ def render_pdf(report):
         raise RuntimeError("Set UBHAYA_BROWSER to the full path of Chrome, Edge, Brave or Chromium for PDF export")
     parts = ["<!doctype html><meta charset=utf-8><style>body{font:11pt sans-serif}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{break-after:avoid}</style>",
              "<h1>" + escape(report["case"]["title"]) + "</h1>"]
-    for title, rows in (("Findings",report["claims"]),("Reviews",report["reviews"]),("Artifacts and SHA-256",report["artifacts"]),
+    for title, rows in (("Integrity checks",[report["integrity"], report["audit"]]),("Findings",report["claims"]),("Reviews",report["reviews"]),("Artifacts and SHA-256",report["artifacts"]),
                         ("Observations",report["observations"]),("Evidence requests",report["requests"]),
                         ("Limitations",report["limitations"]),("Section 63 checklist",report["section_63_checklist"])):
         parts.append("<h2>" + title + "</h2>")

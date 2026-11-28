@@ -72,4 +72,5 @@ def verify(conn: sqlite3.Connection, case_id: str) -> dict:
         if entry_hash(prev, e["payload_hash"], e["action"]) != e["entry_hash"]:
             return {"ok": False, "entries": len(rows), "broken_at": e["seq"], "reason": "entry_hash does not match"}
         prev = e["entry_hash"]
-    return {"ok": True, "entries": len(rows), "broken_at": None, "reason": None}
+    # The head lets a later export prove the chain was not cut short after this one.
+    return {"ok": True, "entries": len(rows), "broken_at": None, "reason": None, "head_hash": prev}

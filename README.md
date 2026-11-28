@@ -175,6 +175,21 @@ machine. To measure an installed model separately, run
 For the cached demo again, use a new terminal with the default environment and
 the standard run command.
 
+## Security settings
+
+UBHAYA has no logins, so it only answers requests addressed to this laptop
+(`127.0.0.1`, `localhost`) and rejects changes sent from other websites. See
+[docs/SECURITY.md](docs/SECURITY.md).
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `UBHAYA_ALLOWED_HOSTS` | none | Extra host names to serve, comma-separated. Needed only if you open UBHAYA under another name. |
+| `UBHAYA_MAX_UPLOAD_MB` | 200 | Largest evidence file accepted by upload. |
+
+If the overview shows **Records changed** instead of **Intact**, findings or
+reviews were edited outside the app. Hover the badge for details and re-run
+**Analyze case** to rebuild the findings.
+
 ## Troubleshooting
 
 | Symptom | What to do |

@@ -9,7 +9,9 @@ def test_analysis_review_and_report(client, demo_case, monkeypatch):
     base = "/cases/"+cid
     counts = client.post(base+"/analyze")
     assert counts.status_code == 200, counts.text
-    assert counts.json() == {"claims":18,"events":276,"findings":18}
+    assert {k: counts.json()[k] for k in ("claims","events","findings","parse_errors")} == \
+        {"claims":18,"events":276,"findings":18,"parse_errors":[]}
+    assert len(counts.json()["findings_sha256"]) == 64
     claims = client.get(base+"/claims").json()
     copy = next(c for c in claims if c["action"]=="file_copy")
     assert copy["finding"]["verdict"] == "supported"

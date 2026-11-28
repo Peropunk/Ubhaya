@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT / "backend"))
 def cmd_run(args) -> int:
     import uvicorn
 
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print(f"WARNING: binding to {args.host} exposes case evidence to the network. UBHAYA has no logins. "
+              "Requests are only accepted for host names listed in UBHAYA_ALLOWED_HOSTS.", file=sys.stderr)
     print(f"UBHAYA on http://{args.host}:{args.port}/ui/  (API docs at /docs)")
     uvicorn.run("app.main:app", host=args.host, port=args.port, reload=args.reload,
                 app_dir=str(ROOT / "backend"))

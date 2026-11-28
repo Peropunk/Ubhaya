@@ -27,7 +27,9 @@ def test_upload_hash_and_verify(client):
     assert v["ok"] is True and v["actual"] == art["sha256"]
     assert client.get(f"/artifacts/{art['id']}/content").content == body
     chain = client.get(f"/cases/{cid}/audit/verify").json()
+    head = chain.pop("head_hash")
     assert chain == {"ok": True, "entries": 3, "broken_at": None, "reason": None}  # created, registered, verified
+    assert head == client.get(f"/cases/{cid}/audit").json()[-1]["entry_hash"]
     actions = [e["action"] for e in client.get(f"/cases/{cid}/audit").json()]
     assert actions == ["case_created", "artifact_registered", "artifact_verified"]
 

@@ -11,7 +11,7 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P0.5 | OCR bake-off | Complete for the three synthetic frames. Built-in reader selected after comparison with Tesseract | [Overlay results](handoff/overlay-results.md) |
 | P0.6 | Rule specs with worked examples | Done | `docs/RULES.md` |
 | P0.7 | Wireframes for 6 screens | All six screens implemented. Team sign-off open | `frontend/` |
-| P0.8 | Offline setup script | Wheelhouse install passed with loopback only. Presenting-laptop timing and Wi-Fi-off test open | `scripts/setup_offline.ps1`, `.sh` |
+| P0.8 | Offline setup script | Wheelhouse install passed with loopback only. Native Windows fresh clone from the README: setup, demo load and tests in 0.5 min (28 Nov, online install). Presenting-laptop Wi-Fi-off test open | `scripts/setup_offline.ps1`, `.sh` |
 | P1.1 | Repo scaffold | Done | `make run`; `tests/test_api.py` |
 | P1.2 | Intake, read-only store, audit chain | Done | `tests/test_intake.py` (re-hash matches; edited entry breaks chain) |
 | P1.3 | Fixture loader | Done | `make load-demo` → C001, 12 artifacts, 3 statements, 276 events |
@@ -31,8 +31,9 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P4.1–P4.7 | Accounts, alternatives, ranking, drafts, reviews, exports and timeline | Implemented for the synthetic case. Live alternatives depend on local inference | [Handoff](handoff/README.md) |
 | P5.1 | Mentor feedback | Open | Requires checkpoint feedback |
 | P5.3 | Offline fallback | Cached claim annotations and evidence-bound templates | Model-free browser walkthrough |
-| P5.4 | Demo verification | Three browser runs passed with loopback only. Presenting-laptop check open | [Offline verification](handoff/offline-verification.md) |
+| P5.4 | Demo verification | Three browser runs passed with loopback only. Native Windows walkthrough passed 28 Nov: 12/12 hashes, 18 findings (8/5/2/3), row 22 highlight, calibration toggle, V-03 rejection, Edge PDF in 1.3 s. Presenting-laptop Wi-Fi-off check open | [Offline verification](handoff/offline-verification.md) |
 | P5.5 | Stretch features | Deferred | |
+| Security | Review and fixes | Done 28 Nov: 10 findings, 8 fixed with regression tests, rest accepted or mitigated | [Security review](SECURITY.md), `tests/test_security.py` |
 | P6.1–P6.3 | Recording, pitch and demo materials | Five-minute backup and local handoff prepared. Organiser package and freeze pending | [Handoff](handoff/README.md) |
 | P6.4 | Team rehearsals | Open | Requires presenters |
 

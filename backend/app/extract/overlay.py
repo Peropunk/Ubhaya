@@ -3,6 +3,9 @@ from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
+# CCTV stills are a few megapixels; refuse decompression bombs early.
+Image.MAX_IMAGE_PIXELS = 40_000_000
+
 
 def read_overlay_time(path: Path):
     with Image.open(path) as image:

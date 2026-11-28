@@ -46,7 +46,7 @@ Claim detail includes **Why this finding?** with the saved verdict, claim window
 
 ## Verified baseline
 
-- **42 Python tests passed on Linux** in the pre-push check. The integrity CLI reports an empty database as a failure. The Windows wheel set resolved offline. Native Windows execution still needs a CI result after push or a teammate's run.
+- **65 Python tests pass natively on Windows** (28 Nov, after the security review). The integrity CLI reports an empty database as a failure. A fresh Windows clone set up from the README in 0.5 min, and the full browser walkthrough including Edge PDF export passed natively.
 - Three browser walkthroughs passed with the case-file interface, including exact source locators, calibration, review, JSON and PDF export. PDF export discovered Chromium Headless Shell in the Playwright browser cache. An earlier rehearsal also exercised offline installation with loopback only. See [offline verification](docs/handoff/offline-verification.md).
 - Cached evaluation matched **18 of 18 claim spans and verdicts**, found **five planted contradictions**, and recorded zero false claim contradictions. The V-03 double tap is a separate alert, reviewed as a suspected false alarm. See [evaluation results](docs/handoff/evaluation.json).
 - The demo has 12 artifacts, 3 statements and 276 events before manual time entry. PC-14 row 22 retains `16:44:05Z` and gets an IST range of `22:13:05–22:15:05`. The possible camera ordering conflict clears after calibration.
@@ -55,12 +55,12 @@ Claim detail includes **Why this finding?** with the saved verdict, claim window
 
 ## Integrity boundary
 
-Artifact verification compares stored bytes with the intake digest. Audit verification checks the sequence and hashes of the entries present and flags an empty history. A valid prefix can still pass after deletion of the final entries. Detecting that loss requires an independently trusted record of the expected chain head.
+Artifact verification compares stored bytes with the intake digest. Audit verification checks the sequence and hashes of the entries present and flags an empty history. A valid prefix can still pass after deletion of the final entries. `audit/verify` and every export carry `head_hash`, so comparing with an earlier export detects that loss. Findings and reviews are bound to the chain: `GET /cases/{id}/integrity` flags edits made directly in the database. See [the security review](docs/SECURITY.md) for the local threat model and the browser protections.
 
 ## Remaining work
 
 1. **Live extraction qualification.** The plan requires at least 15 of 18 claims correct and under 30 seconds per statement. Gemma 2B and Qwen2.5 0.5B timed out on the development laptop. Three further short-prompt trials also timed out. Report live results separately from cached evaluation. For evidence, use [the original benchmark](docs/handoff/model-benchmark.json) and [the short-prompt rerun](docs/handoff/model-benchmark-short-prompt.json).
-2. **Native Windows verification.** Verify the Windows CI job after push, then check PDF export on the teammate's setup. Keep Python, setup paths, and report generation portable.
+2. **Windows CI result.** Native Windows tests, setup and PDF export passed locally on 28 Nov. Confirm the GitHub Actions Windows job is green after the next push.
 3. **Presenting-laptop check.** Time setup and run the full demo three times with Wi-Fi off on the designated machine. The Linux loopback-only run verifies an offline environment on the development machine.
 4. **Event sign-off.** Written organiser approval, checkpoint feedback, team sign-offs and two timed presenter rehearsals remain open. The organiser message is a [draft](docs/handoff/organiser-draft.md). Final freeze and submission depend on the remaining gates and organiser instructions.
 
