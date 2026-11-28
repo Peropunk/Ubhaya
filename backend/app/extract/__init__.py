@@ -83,11 +83,14 @@ def extract_statement(conn: sqlite3.Connection, case_id: str, statement_id: str)
     cache = REPO_ROOT / "cache" / f"{digest}.json"
     source = "llm"
     if os.getenv("UBHAYA_EXTRACT_MODE", "cached") == "cached" and cache.exists():
-        result = json.loads(cache.read_text(encoding="utf-8"))
-        for row in result:
-            ExtractedClaim.model_validate(row)
-            if statement["text"][row["char_start"]:row["char_end"]] != row["quote"]:
+        result = []
+        for row in json.loads(cache.read_text(encoding="utf-8")):
+            # Keep only validated fields: cache keys become SQL column names on insert.
+            claim = ExtractedClaim.model_validate(row).model_dump()
+            start, end = row.get("char_start"), row.get("char_end")
+            if type(start) is not int or type(end) is not int or statement["text"][start:end] != claim["quote"]:
                 raise ValueError("Cached quote does not match its source")
+            result.append(dict(claim, char_start=start, char_end=end))
         source = "cached"
     else:
         result = extract_claims(statement, date)

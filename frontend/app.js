@@ -159,15 +159,18 @@ async function checkChain() {
   const out = $("#stat-chain");
   const cid = state.caseId;
   out.textContent = "Checking…";
-  let r;
-  try { r = await api(`/cases/${cid}/audit/verify`); }
+  let check;
+  try { check = await api(`/cases/${cid}/integrity`); }
   catch {
     if (cid === state.caseId) out.textContent = "Check failed";
     return;
   }
   if (cid !== state.caseId) return;
-  out.replaceChildren(el("span", { class: `badge ${r.ok ? "ok" : "bad"}`, title: r.ok ? r.entries + " audit entries" : r.reason || "" },
-    r.ok ? "Intact" : `Broken at entry ${r.broken_at}`));
+  const r = check.audit;
+  // The chain can be intact while findings or reviews were edited outside the app.
+  const label = !r.ok ? `Broken at entry ${r.broken_at}` : !check.ok ? "Records changed" : "Intact";
+  const detail = !r.ok ? r.reason || "" : !check.ok ? check.problems.join(" ") : `${r.entries} audit entries · head ${r.head_hash.slice(0, 12)}`;
+  out.replaceChildren(el("span", { class: `badge ${r.ok && check.ok ? "ok" : "bad"}`, title: detail }, label));
 }
 
 async function openArtifact(a, locator, event) {

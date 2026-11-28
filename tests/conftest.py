@@ -24,7 +24,8 @@ def client():
     from fastapi.testclient import TestClient
     from app.main import app
 
-    return TestClient(app)
+    # The security middleware only serves allowed host names, as a browser on this laptop would send.
+    return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
 @pytest.fixture

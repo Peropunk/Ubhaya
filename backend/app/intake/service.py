@@ -44,11 +44,12 @@ def list_cases(conn: sqlite3.Connection) -> list[dict]:
 def register_artifact(conn: sqlite3.Connection, case_id: str, *, filename: str, type: str,
                       source: Optional[str] = None, acquired_at: Optional[str] = None,
                       meta: Optional[dict] = None, path: Optional[Path] = None,
-                      stream: Optional[BinaryIO] = None, actor: str = SYSTEM) -> dict:
+                      stream: Optional[BinaryIO] = None, max_bytes: Optional[int] = None,
+                      actor: str = SYSTEM) -> dict:
     get_case(conn, case_id)
     if (path is None) == (stream is None):
         raise ValueError("give exactly one of path or stream")
-    digest, size, stored = put_file(path) if path is not None else put_stream(stream)
+    digest, size, stored = put_file(path) if path is not None else put_stream(stream, max_bytes)
     artifact = {
         "id": next_id(conn, "A"), "case_id": case_id, "filename": filename, "sha256": digest,
         "size": size, "type": type, "source": source, "acquired_at": acquired_at,

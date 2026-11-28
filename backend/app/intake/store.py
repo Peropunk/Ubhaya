@@ -37,8 +37,13 @@ def is_read_only(path: Path) -> bool:
     return not path.stat().st_mode & stat.S_IWRITE
 
 
-def put_stream(stream: BinaryIO) -> tuple[str, int, Path]:
-    """Copy a stream into the store. Returns (sha256, size, stored path)."""
+class UploadTooLarge(ValueError):
+    pass
+
+
+def put_stream(stream: BinaryIO, max_bytes: int | None = None) -> tuple[str, int, Path]:
+    """Copy a stream into the store. Returns (sha256, size, stored path).
+    With max_bytes, abort (and keep nothing) once the stream grows past it."""
     store = get_settings().store_dir
     store.mkdir(parents=True, exist_ok=True)
     h, size = hashlib.sha256(), 0
@@ -46,8 +51,10 @@ def put_stream(stream: BinaryIO) -> tuple[str, int, Path]:
     try:
         with os.fdopen(fd, "wb") as tmp:
             for block in iter(lambda: stream.read(CHUNK), b""):
-                h.update(block)
                 size += len(block)
+                if max_bytes is not None and size > max_bytes:
+                    raise UploadTooLarge(f"upload exceeds {max_bytes} bytes")
+                h.update(block)
                 tmp.write(block)
         digest = h.hexdigest()
         dest = store_path(digest)

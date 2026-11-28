@@ -176,3 +176,4 @@ class AuditVerify(BaseModel):
     entries: int
     broken_at: Optional[int] = None
     reason: Optional[str] = None
+    head_hash: Optional[str] = None

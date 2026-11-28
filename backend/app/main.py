@@ -15,10 +15,13 @@ from .config import FRONTEND_DIR
 from .db import connect, fetch_all
 from .intake import audit, service
 from .intake.service import NotFound
+from .intake.store import UploadTooLarge
 from .parsers import list_events
+from .security import SecurityMiddleware, max_upload_bytes
 
 app = FastAPI(title="UBHAYA", version="0.1.0",
               description="Offline evidence-versus-statement checker. Synthetic demo data only.")
+app.add_middleware(SecurityMiddleware)
 
 MEDIA_TYPES = {".csv": "text/csv; charset=utf-8", ".txt": "text/plain; charset=utf-8",
                ".json": "application/json", ".png": "image/png"}
@@ -67,9 +70,11 @@ def upload_artifact(case_id: str, file: UploadFile = File(...), type: models.Art
         try:
             return service.register_artifact(conn, case_id, filename=file.filename or "upload", type=type,
                                              source=source, acquired_at=acquired_at, meta=meta_obj,
-                                             stream=file.file, actor="api")
+                                             stream=file.file, max_bytes=max_upload_bytes(), actor="api")
         except NotFound as exc:
             raise _not_found(exc)
+        except UploadTooLarge as exc:
+            raise HTTPException(status_code=413, detail=str(exc))
 
 
 @app.get("/cases/{case_id}/artifacts", response_model=list[models.Artifact])

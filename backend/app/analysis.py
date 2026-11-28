@@ -5,8 +5,9 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
+from PIL import Image
 
-from . import models
+from . import integrity, models
 from .db import connect, encode, fetch_all, fetch_one, insert, next_id
 from .extract import extract_statement
 from .intake import audit, service
@@ -17,6 +18,8 @@ from .rules import explain_finding, match
 from .timeengine.claims import claim_window
 
 router = APIRouter()
+# Parser failures on a single artifact (bad columns, bad encoding, unreadable or oversized image).
+PARSE_FAILURES = (ValueError, KeyError, IndexError, UnicodeDecodeError, OSError, Image.DecompressionBombError)
 
 
 def require_case(conn, cid):
@@ -53,9 +56,16 @@ def analyze(cid: str):
                 raise HTTPException(422, str(exc))
     with connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        parse_errors = []
         for a in service.list_artifacts(conn, cid):
             if a["type"] in PARSERS and not conn.execute("SELECT 1 FROM events WHERE artifact_id=? LIMIT 1", (a["id"],)).fetchone():
-                parse_artifact(conn, a)
+                # One unreadable upload must not block analysis of the rest of the case.
+                try:
+                    parse_artifact(conn, a)
+                except PARSE_FAILURES as exc:
+                    error = dict(artifact_id=a["id"], filename=a["filename"], error=f"{type(exc).__name__}: {exc}"[:300])
+                    parse_errors.append(error)
+                    audit.append(conn, cid, "api", "events_parse_failed", error)
         events = list_events(conn, cid)
         claims = findings(conn, cid)
         if events:
@@ -76,9 +86,17 @@ def analyze(cid: str):
                              [encode(value, key) for key, value in result.items()] + [claim["id"]])
             else:
                 insert(conn, "findings", dict(id=next_id(conn, "F"), claim_id=claim["id"], **result))
-        counts = dict(events=len(events), claims=len(claims), findings=len(claims))
-        audit.append(conn, cid, "api", "analysis_run", counts)
-        return counts
+        counts = dict(events=len(events), claims=len(claims), findings=len(claims),
+                      findings_sha256=integrity.findings_digest(conn, cid))
+        audit.append(conn, cid, "api", "analysis_run", dict(counts, parse_errors=parse_errors))
+        return dict(counts, parse_errors=parse_errors)
+
+
+@router.get("/cases/{cid}/integrity")
+def case_integrity(cid: str):
+    with connect() as conn:
+        require_case(conn, cid)
+        return dict(integrity.check(conn, cid), audit=audit.verify(conn, cid))
 
 
 @router.get("/cases/{cid}/claims")
@@ -173,10 +191,12 @@ def report(cid: str):
     with connect() as conn:
         case = require_case(conn, cid)
         claims = findings(conn, cid)
-        reviews = fetch_all(conn, "SELECT r.* FROM reviews r JOIN audit_entries a ON a.action='review_recorded' AND json_extract(a.payload,'$.id')=r.id WHERE a.case_id=? ORDER BY r.id", (cid,))
+        # Reviews come from the audit chain, not the editable reviews table.
+        reviews = sorted(integrity.chained_reviews(conn, cid), key=lambda r: r["id"])
         manual = [a["id"] for a in service.list_artifacts(conn,cid) if a["type"] == "cctv_still" and
                   not conn.execute("SELECT 1 FROM events WHERE artifact_id=?", (a["id"],)).fetchone()]
         return dict(manual_time_required=manual, section_63_checklist=CHECKLIST, checklist_source=LEGAL_SOURCE, requests=requests(cid), observations=observations(cid), case=case, claims=claims, events=list_events(conn,cid), reviews=reviews,
+                    integrity=integrity.check(conn, cid),
                     artifacts=[{key: value for key, value in a.items() if key != "path"} for a in service.list_artifacts(conn,cid)], audit=audit.verify(conn,cid),
                     limitations=["Synthetic case. Device activity alone cannot identify the operator."])
 

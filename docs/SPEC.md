@@ -46,7 +46,18 @@ prev_hash    = entry_hash of seq-1, or 64 zeros for seq 1
 
 `canonical_json` = `json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` encoded as UTF-8. Hashing every field (not only the payload) means editing the time or actor of an entry also breaks the chain. Verification recomputes both hashes for every entry and reports the first broken `seq`.
 
-Audit actions: `case_created`, `artifact_registered`, `artifact_verified`, `statement_registered`, `events_parsed`, `claims_extracted`, `analysis_run`, `review_recorded`, `report_exported`, `manual_time_entry`.
+Audit actions: `case_created`, `artifact_registered`, `artifact_verified`, `statement_registered`, `events_parsed`, `claims_extracted`, `analysis_run`, `review_recorded`, `report_exported`, `manual_time_entry`, `events_parse_failed`.
+
+`analysis_run` records `findings_sha256`: SHA-256 of `canonical_json` of every finding row joined with its claim (see `backend/app/integrity.py`). `GET /cases/{id}/integrity` recomputes it and compares each review row with its `review_recorded` payload. Exports take reviews from the chain, not the reviews table. `audit/verify` returns `head_hash` (the last `entry_hash`) so a later export can prove the chain was not cut short.
+
+## Local security model
+
+UBHAYA has no accounts (out of scope), so the server protects the case from other web pages open in the same browser (`backend/app/security.py`):
+
+- **Host allowlist.** Only `127.0.0.1`, `localhost` and `::1` (plus `UBHAYA_ALLOWED_HOSTS`, comma-separated) are served; anything else gets 400. This blocks DNS rebinding.
+- **Cross-site write guard.** POST/PUT/PATCH/DELETE with `Sec-Fetch-Site` other than `same-origin`/`none`, or an `Origin` that differs from `Host`, get 403. Requests without these headers (CLI, scripts, tests) pass.
+- **Upload cap.** `UBHAYA_MAX_UPLOAD_MB` (default 200): 413 when the declared length exceeds it, and the store aborts and keeps nothing if the stream does.
+- **Headers.** `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, a strict CSP on the interface, and `sandbox` CSP on `/artifacts/{id}/content`.
 
 ## Evidence store
 
@@ -72,7 +83,8 @@ All bodies JSON unless stated. Errors use FastAPI's `{"detail": ...}`.
 | GET /cases/{id}/statements | | Statement[] | P1.3 |
 | GET /cases/{id}/events | `?artifact_id=` | Event[] | P1.4 |
 | GET /cases/{id}/audit | | AuditEntry[] | P1.2 |
-| GET /cases/{id}/audit/verify | | `{ok, entries, broken_at}` | P1.2 |
+| GET /cases/{id}/audit/verify | | `{ok, entries, broken_at, reason, head_hash}` | P1.2 |
+| GET /cases/{id}/integrity | | `{ok, findings, findings_sha256, recorded_sha256, reviews_checked, reviews_mismatched, problems, audit}` | Security review |
 | POST /cases/{id}/statements/{sid}/extract | | Claim[] | P2.1 |
 | POST /cases/{id}/analyze | | `{events, claims, findings}` counts | P3.5 |
 | GET /cases/{id}/timeline | `?calibrated=true` | Event[] with ranges | P4.7 |
@@ -81,7 +93,11 @@ All bodies JSON unless stated. Errors use FastAPI's `{"detail": ...}`.
 | GET /cases/{id}/accounts | | `{speaker: {supported:[], contradicted:[], open:[]}}` | P4.1 |
 | GET /cases/{id}/requests | | EvidenceRequest[] ranked | P4.3 |
 | POST /reviews | `{target_id, reviewer, decision, reason, edit?}` | Review | P4.5 |
-| GET /cases/{id}/report.json, /report.pdf | | report | P4.6 |
+| GET /cases/{id}/report.json, /report.pdf | | report, including `integrity` and `audit.head_hash` | P4.6 |
+| GET /cases/{id}/observations | `?calibrated=true` | Event-level alerts (R1 badge repeats, camera order) with reviews | P3.4 |
+| POST /artifacts/{id}/manual-time | query: `timestamp`, `reviewer` | camera_sighting Event; audit `manual_time_entry` | P3.2 |
+| POST /cases/{id}/statements/{sid}/manual-claims | `{quote, type, action?, char_start?, ...}` | Claim (`source=manual`) | P2.1 |
+| POST /claims/{id}/alternatives | | Alternative[] (templates, or local model when live) | P4.2 |
 
 ## Demo data pack layout
 
