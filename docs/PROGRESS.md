@@ -29,6 +29,8 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P3.4–P3.5 | Rules and verdicts | Verified on PC-14 | `tests/test_analysis.py` |
 | P3.6, P5.2 | Evaluation and saved results | Done in cached mode | [Evaluation](handoff/evaluation.json) |
 | P4.1–P4.7 | Accounts, alternatives, ranking, drafts, reviews, exports and timeline | Implemented for the synthetic case. Live alternatives depend on local inference | [Handoff](handoff/README.md) |
+| P4.6 | Readable PDF report | Done 29 Nov: integrity banner, verdict counts, findings by speaker with cited file and row, alerts, reviews from the chain, request drafts, full SHA-256 table, checklist. 4 A4 pages, Edge 1.1 s. Sample regenerated | `report_html()`, `tests/test_report.py`, [sample PDF](handoff/sample-report.pdf) |
+| P4.7 | Visual timeline | Done 29 Nov on branch `p4.7-visual-timeline`: range bars per source, calibration toggle moves CAM-B 22:05:40 → 22:12:40 ± 60 s, bars open source rows | `frontend/timeline.js` |
 | P5.1 | Mentor feedback | Open | Requires checkpoint feedback |
 | P5.3 | Offline fallback | Cached claim annotations and evidence-bound templates | Model-free browser walkthrough |
 | P5.4 | Demo verification | Three browser runs passed with loopback only. Native Windows walkthrough passed 28 Nov: 12/12 hashes, 18 findings (8/5/2/3), row 22 highlight, calibration toggle, V-03 rejection, Edge PDF in 1.3 s. Presenting-laptop Wi-Fi-off check open | [Offline verification](handoff/offline-verification.md) |
