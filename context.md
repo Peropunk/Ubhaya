@@ -51,7 +51,7 @@ Claim detail includes **Why this finding?** with the saved verdict, claim window
 - Cached evaluation matched **18 of 18 claim spans and verdicts**, found **five planted contradictions**, and recorded zero false claim contradictions. The V-03 double tap is a separate alert, reviewed as a suspected false alarm. See [evaluation results](docs/handoff/evaluation.json).
 - The demo has 12 artifacts, 3 statements and 276 events before manual time entry. PC-14 row 22 retains `16:44:05Z` and gets an IST range of `22:13:05–22:15:05`. The possible camera ordering conflict clears after calibration.
 - The built-in overlay reader and Tesseract both read the clear frames. The built-in reader requests manual time for the blurry frame. See [overlay results](docs/handoff/overlay-results.md).
-- The five-minute narrated backup, six-slide pitch, and sample reviewed JSON and PDF reports are complete. Files live under `docs/handoff/`. The workspace-level ZIP is a separate packaging snapshot. Later source edits require a rebuild before distributing an updated ZIP.
+- The Phase 6 candidate includes a current five-minute narrated backup, a short browser clip, the six-slide pitch and reviewed JSON/PDF reports. Files live under `docs/handoff/`. The candidate ZIP bundles that snapshot with offline Python wheels. Later source edits require a package rebuild.
 
 ## Integrity boundary
 

@@ -37,8 +37,10 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P5.5 | Stretch features | Locally captured synthetic web posts are implemented. Other stretch features remain deferred | [Capture format and API contract](SPEC.md) |
 | Phase 5 freeze | Tag and distribute the frozen build | Open | Create the `final` tag and copy the build to two laptops and a USB drive after the acceptance runs |
 | Security | Review and fixes | Done 28 Nov: 10 findings, 8 fixed with regression tests, rest accepted or mitigated | [Security review](SECURITY.md), `tests/test_security.py` |
-| P6.1–P6.3 | Recording, pitch and demo materials | Five-minute backup and local handoff prepared. Organiser package and freeze pending | [Handoff](handoff/README.md) |
-| P6.4 | Team rehearsals | Open | Requires presenters |
+| P6.1 | Backup recording | Five-minute narrated backup and browser clip regenerated for application revision `45e824c`. Formal freeze and playback on the presenting laptop remain open | [Handoff](handoff/README.md) |
+| P6.2 | Final slides | Done. Six-slide PDF checked against the saved evaluation, with the badge alert, blurry frame and live-model limit disclosed | [Pitch](handoff/pitch.md) |
+| P6.3 | Handoff package | Local candidate prepared with source, pinned wheels, synthetic data and sample reports. Organiser format and independent teammate setup remain open | [Handoff](handoff/README.md) |
+| P6.4 | Team rehearsals | Two technical timing checks under five minutes. Q&A owners assigned by role. Two full team rehearsals remain open | [Rehearsal record](handoff/rehearsal.md) |
 
 ## Deviations from the plan text (decided in P0.2 / P0.6)
 

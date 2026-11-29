@@ -1,12 +1,14 @@
 # UBHAYA handoff
 
 The prototype follows the fictional PC-14 case from evidence intake to a
-reviewed report. Use the repository README for setup and the live walkthrough.
-The backup recordings show an earlier interface and follow the same synthetic case.
+reviewed report. The Phase 6 candidate and these media use application
+revision `45e824c`. Start with the [repository README](../../README.md)
+to install from the bundled wheels and open the demo.
 
 | Material | Purpose |
 | --- | --- |
 | [Pitch slides](pitch-slides.pdf) and [presenter notes](pitch.md) | Six slides, presenter cues and Q&A |
+| [Rehearsal record](rehearsal.md) | Pitch timings, answer owners and team sign-off |
 | [Offline verification](offline-verification.md) | Fresh loopback-only setup and three browser runs |
 | [Evaluation](evaluation.json) | Cached extraction and verdict scores |
 | [Model benchmark](model-benchmark.json) | Live latency measurements on this machine |
@@ -24,7 +26,10 @@ blurry still required manual entry. The report records the synthetic review
 rejecting the repeated V-03 scan as a possible double tap.
 
 All six original live extraction trials timed out. Three further trials
-with a shorter prompt also timed out. The fallback
-scores describe the bundled annotations and deterministic verdict engine.
-Organizer approval, mentor feedback and team rehearsals require their
-respective participants. The isolated Linux rehearsal was accepted for P5.4.
+with a shorter prompt also timed out. The fallback scores describe the
+bundled annotations and deterministic verdict engine.
+
+The candidate was prepared for local handoff. The formal freeze, organiser
+instructions, presenting-laptop playback, independent teammate setup and
+two team rehearsals remain open. The isolated Linux rehearsal was accepted
+for P5.4.

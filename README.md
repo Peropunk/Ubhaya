@@ -152,9 +152,10 @@ folder using `--no-index`. If you plan to
 export PDFs offline, install and rehearse the local browser renderer before
 disconnecting.
 
-The separate handoff ZIP contains an earlier source snapshot and Python 3.12
-wheels for Windows x64 and Linux x86-64. Use the current checkout for the latest
-interface.
+The Phase 6 handoff candidate ZIP contains the source, synthetic case, pitch
+and Python 3.12 wheels for Linux x86-64 and Windows x64. Extract the ZIP, open
+its `Ubhaya` directory and start with [step 2](#2-set-up-and-start-the-server).
+The package assumes Python and a local browser are already installed.
 
 ## Optional live extraction with Ollama
 
