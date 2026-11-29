@@ -18,6 +18,11 @@ review decision, blurry-frame status and reviewed export.
 | 1 | Pending | Pending | Pending |
 | 2 | Pending | Pending | Pending |
 
+For each run, record the presenter covering each answer owner in the
+[Q&A table](pitch.md#timed-qa), the six answer timings and any answer that
+needs revision. Record the build revision with the timings so both runs can
+be matched to the handoff.
+
 The Q&A uses the development plan’s documented risks and fallbacks. The
 separate concept-plan risk table is still needed for a final cross-check.
 

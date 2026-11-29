@@ -33,3 +33,14 @@ The candidate was prepared for local handoff. The formal freeze, organiser
 instructions, presenting-laptop playback, independent teammate setup and
 two team rehearsals remain open. The isolated Linux rehearsal was accepted
 for P5.4.
+
+## P6.3 independent setup
+
+A teammate who did not write the package starts from the extracted ZIP and
+follows the [repository README](../../README.md). On a fresh run, the demo
+should load 12 artifacts, three statements and 276 events. Verify all 12
+hashes, open the PC-14 source row from a claim and export the reviewed report.
+
+Record the teammate, ZIP filename and SHA-256, operating system, README
+steps completed and any problem they had to solve. The clean Linux audit
+already passed these checks. This record is for the teammate's own run.
