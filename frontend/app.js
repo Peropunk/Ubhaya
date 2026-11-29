@@ -368,6 +368,11 @@ async function refreshAnalysis(cid) {
       el("small",{class:"muted"},[ROLE[s.role] || s.role, LANG[s.language] || s.language].join(", ")),content,manual);
   }));
   if (!state.statements.length) statements.append(el("p", {class:"muted"}, "This case has no statements."));
+  TimelineChart.render($("#timeline-chart"), {key:cid, events, alerts, claims, artifacts:state.artifacts,
+    calibrated:$("#calibrated").checked, onOpen:(e) => {
+      const artifact = state.artifacts.find(a => a.id === e.artifact_id);
+      if (artifact) openArtifact(artifact, e.locator, e);
+    }});
   $("#timeline > .panel-list").replaceChildren(...alerts.map(a=>el("article",{},el("p",{},a.certainty+" · "+a.explanation),...a.reviews.map(r=>el("p",{},r.decision+" · "+r.reviewer+" · "+r.reason)),reviewForm(a.id))),
     ...state.artifacts.filter(a=>a.type==="cctv_still"&&!events.some(e=>e.artifact_id===a.id)).map(a=>{
       const timestamp=el("input",{type:"datetime-local",step:"1",required:"","aria-label":"Observed local time"});
