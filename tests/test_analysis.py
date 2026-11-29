@@ -129,6 +129,61 @@ def test_cached_evaluation_records_planted_alert_and_failure(monkeypatch):
     assert result["top_requests"] == key["expected_requests_top3"]
 
 
+def test_captured_posts_preserve_exact_source_and_pc14_findings(client, demo_case, monkeypatch):
+    monkeypatch.setenv("UBHAYA_EXTRACT_MODE", "cached")
+    base = f"/cases/{demo_case['case']['id']}"
+    baseline = client.post(base + "/analyze").json()
+    post = dict(published_at="2025-12-03T16:44:05Z", author="Demo operator",
+                url="https://pc14.example/posts/1", text="Synthetic note\nSecond line")
+    first_line = json.dumps(post)
+    later = dict(post, published_at="2025-12-08T22:15:00+05:30", url="https://pc14.example/posts/2")
+    body = (first_line + "\r\n\r\n" + json.dumps(later) + "\r\n").encode()
+    response = client.post(base + "/artifacts", files={"file": ("posts.jsonl", body, "text/plain")},
+                           data={"type": "web_post_capture", "source": "Synthetic capture"})
+    assert response.status_code == 201, response.text
+    artifact = response.json()
+
+    analysis = client.post(base + "/analyze").json()
+    assert analysis["parse_errors"] == []
+    assert analysis["events"] == baseline["events"] + 2
+    assert analysis["findings_sha256"] == baseline["findings_sha256"]
+    events = client.get(base + "/events", params={"artifact_id": artifact["id"]}).json()
+    assert [e["locator"] for e in events] == ["line 1", "line 3"]
+    posted = events[0]
+    assert posted["action"] == "web_post"
+    assert posted["actor"] == post["author"]
+    assert posted["raw"] == first_line
+    assert posted["original_time"] == post["published_at"]
+    assert posted["fields"] == {"text": post["text"], "url": post["url"]}
+    assert posted["t_min"] == "2025-12-03T22:13:05+05:30"
+    assert posted["t_max"] == "2025-12-03T22:15:05+05:30"
+    assert client.get(f"/artifacts/{artifact['id']}/content").content == body
+    assert client.get(f"/artifacts/{artifact['id']}/verify").json()["ok"]
+    assert posted in client.get(base + "/report.json").json()["events"]
+    assert client.post(base + "/analyze").json() == analysis
+
+
+def test_invalid_capture_reports_the_line_without_partial_events(client, demo_case, monkeypatch):
+    monkeypatch.setenv("UBHAYA_EXTRACT_MODE", "cached")
+    base = f"/cases/{demo_case['case']['id']}"
+    post = dict(published_at="2025-12-03T22:07:00+05:30", author="Demo operator",
+                url="https://pc14.example/posts/1", text="Synthetic note")
+    invalid = dict(post, published_at="2025-12-03T22:07:00")
+    body = (json.dumps(post) + "\n" + json.dumps(invalid)).encode()
+    artifact = client.post(base + "/artifacts", files={"file": ("posts.jsonl", body, "text/plain")},
+                           data={"type": "web_post_capture", "source": "Synthetic capture"}).json()
+
+    response = client.post(base + "/analyze")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["findings"] == 18
+    assert len(result["parse_errors"]) == 1
+    error = result["parse_errors"][0]
+    assert error["artifact_id"] == artifact["id"]
+    assert "line 2" in error["error"] and "UTC offset" in error["error"]
+    assert client.get(base + "/events", params={"artifact_id": artifact["id"]}).json() == []
+
+
 def test_chat_and_overlay_keep_source_locators(demo_case,client):
     base="/cases/"+demo_case["case"]["id"]
     timeline=client.get(base+"/timeline").json()

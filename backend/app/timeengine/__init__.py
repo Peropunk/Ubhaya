@@ -13,6 +13,7 @@ DEFAULT_UNCERTAINTY = {
     "bank_upi": timedelta(minutes=1),
     "chat_export": timedelta(minutes=1),
     "cctv_still": timedelta(minutes=10),
+    "web_post_capture": timedelta(minutes=1),
 }
 DATE_AND_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}")
 

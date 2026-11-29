@@ -81,6 +81,27 @@ the VS Code browser preview. Use `Ctrl+C` in the server terminal to stop it.
 4. On the timeline alert for repeated V-03 badge scans 42 seconds apart, enter a reviewer name, choose **reject**, enter a reason such as “The repeated scan may be a double tap,” and select **Save review**. Leave the blurry CAM-B frame flagged as **Manual time required** to show the unresolved evidence.
 5. Open **Accounts** to browse findings by speaker. In **Requests & report**, read the ranked evidence requests and select **Download JSON** or **Download PDF** to export the reviewed case.
 
+## Import a captured web post
+
+Save synthetic captures as UTF-8 JSON Lines with one post per line. Include an
+ISO timestamp with a UTC offset, the author, the recorded URL and the post text.
+
+```json
+{"published_at":"2025-12-03T16:44:05Z","author":"Demo operator","url":"https://pc14.example/posts/1","text":"Synthetic capture for the PC-14 timeline."}
+```
+
+With the demo running, save the example as `posts.jsonl` and upload it to
+`C001`. Use `curl.exe` in Windows PowerShell.
+
+```bash
+curl -fsS -F 'type=web_post_capture' -F 'source=Synthetic capture' -F 'file=@posts.jsonl' http://127.0.0.1:8000/cases/C001/artifacts
+```
+
+Refresh the case and select **Analyze case**. The timeline links each post to
+its exact line in the hashed file. The JSON report includes the author,
+timestamp and post text. Captured URLs are stored as text and the PC-14
+matching rules continue to use the original evidence sources.
+
 ## PDF export
 
 JSON export works after the standard Python setup. PDF rendering uses a local

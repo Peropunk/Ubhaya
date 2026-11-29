@@ -7,11 +7,11 @@ from pydantic import BaseModel, Field
 
 ArtifactType = Literal[
     "door_log", "pc_event_log", "bank_upi", "chat_export", "cctv_still",
-    "statement", "calibration", "site_config",
+    "statement", "calibration", "site_config", "web_post_capture",
 ]
 EventAction = Literal[
     "badge_in", "badge_out", "logon", "logoff", "usb_connected", "usb_removed",
-    "file_copy", "file_access", "upi_debit", "upi_credit", "chat_message", "camera_sighting",
+    "file_copy", "file_access", "upi_debit", "upi_credit", "chat_message", "camera_sighting", "web_post",
 ]
 ClaimType = Literal["presence", "absence", "time", "action", "amount", "identity", "relationship"]
 Verdict = Literal["supported", "contradicted", "uncertain", "no_evidence"]

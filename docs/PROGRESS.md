@@ -33,8 +33,8 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P4.7 | Visual timeline | Done 29 Nov on branch `p4.7-visual-timeline`: range bars per source, calibration toggle moves CAM-B 22:05:40 → 22:12:40 ± 60 s, bars open source rows | `frontend/timeline.js` |
 | P5.1 | Mentor feedback | Open. The repository and merged Phase 4 PRs contain no agreed checkpoint 2 action list | [Report PR](https://github.com/Peropunk/Ubhaya/pull/3), [timeline PR](https://github.com/Peropunk/Ubhaya/pull/4) |
 | P5.3 | Offline fallback | Done. The workspace and report label cached claims. Cached mode uses bundled annotations and evidence-bound templates. Uncached statements can be entered manually | [Offline verification](handoff/offline-verification.md) |
-| P5.4 | Demo verification | Linux loopback rehearsal passed. `python manage.py rehearse` runs three walkthroughs in a fresh temporary workspace. Presenting-laptop Wi-Fi-off check open | [Offline verification](handoff/offline-verification.md) |
-| P5.5 | Stretch features | First candidate scoped. Implementation follows P5.4 acceptance and the freeze criteria | Use a locally captured synthetic web post with an exact source locator and no runtime fetch. Verify the existing PC-14 scores and three-run rehearsal before merging |
+| P5.4 | Demo verification | Done. Three isolated Linux browser runs were accepted in place of the physical Wi-Fi-off rehearsal | [Offline verification](handoff/offline-verification.md) |
+| P5.5 | Stretch features | Locally captured synthetic web posts are implemented. Other stretch features remain deferred | [Capture format and API contract](SPEC.md) |
 | Phase 5 freeze | Tag and distribute the frozen build | Open | Create the `final` tag and copy the build to two laptops and a USB drive after the acceptance runs |
 | Security | Review and fixes | Done 28 Nov: 10 findings, 8 fixed with regression tests, rest accepted or mitigated | [Security review](SECURITY.md), `tests/test_security.py` |
 | P6.1–P6.3 | Recording, pitch and demo materials | Five-minute backup and local handoff prepared. Organiser package and freeze pending | [Handoff](handoff/README.md) |

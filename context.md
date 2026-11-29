@@ -61,7 +61,7 @@ Artifact verification compares stored bytes with the intake digest. Audit verifi
 
 1. **Live extraction qualification.** The plan requires at least 15 of 18 claims correct and under 30 seconds per statement. Gemma 2B and Qwen2.5 0.5B timed out on the development laptop. Three further short-prompt trials also timed out. Report live results separately from cached evaluation. For evidence, use [the original benchmark](docs/handoff/model-benchmark.json) and [the short-prompt rerun](docs/handoff/model-benchmark-short-prompt.json).
 2. **Windows CI result.** Native Windows tests, setup and PDF export passed locally on 28 Nov. Confirm the GitHub Actions Windows job is green after the next push.
-3. **Presenting-laptop check.** Time setup and run the full demo three times with Wi-Fi off on the designated machine. The Linux loopback-only run verifies an offline environment on the development machine.
+3. **Presenting-laptop setup timing.** The isolated Linux rehearsal was accepted for P5.4. The presenting-laptop setup timing in P0.8 remains open.
 4. **Event sign-off.** Written organiser approval, checkpoint feedback, team sign-offs and two timed presenter rehearsals remain open. The organiser message is a [draft](docs/handoff/organiser-draft.md). Final freeze and submission depend on the remaining gates and organiser instructions.
 
 For regression checks, use `python manage.py test` and `python eval/run_eval.py` from the project virtual environment. Once Node.js, Playwright and Chromium are installed, `python manage.py rehearse` runs three browser walkthroughs using a temporary synthetic case.

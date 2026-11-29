@@ -25,7 +25,7 @@ const caseTitle = (c) => c.synthetic ? c.title.replace(/ \(synthetic demo\)$/i, 
 const VERDICT = {supported:"Supported", contradicted:"Contradicted", uncertain:"Uncertain", no_evidence:"No evidence"};
 const TYPES = {door_log:"Door log", pc_event_log:"PC event log", bank_upi:"UPI statement",
   chat_export:"Chat export", cctv_still:"CCTV still", calibration:"Calibration",
-  site_config:"Site configuration", statement:"Statement"};
+  site_config:"Site configuration", statement:"Statement", web_post_capture:"Captured web posts"};
 const tabs = [...document.querySelectorAll(".tab")];
 const views = tabs.map(tab => tab.dataset.view);
 let loaded = false;
@@ -46,7 +46,7 @@ window.addEventListener("hashchange", showView);
 
 let artifactViewRequest = 0;
 let claimViewRequest = 0;
-let state = { caseId: null, artifacts: [], eventCounts: {} };
+let state = { caseId: null, artifacts: [] };
 
 async function init() {
   $("#empty").hidden = true;
@@ -80,9 +80,9 @@ async function loadCase(caseId) {
   $("#empty").hidden = true;
   $("#case-loading").hidden = false;
   try { localStorage.setItem("ubhaya.case", caseId); } catch {}
-  const [c, artifacts, statements, events] = await Promise.all([
+  const [c, artifacts, statements] = await Promise.all([
     api(`/cases/${caseId}`), api(`/cases/${caseId}/artifacts`),
-    api(`/cases/${caseId}/statements`), api(`/cases/${caseId}/events`),
+    api(`/cases/${caseId}/statements`),
   ]);
   if (state.caseId !== caseId) return;
   state.statements = statements;
@@ -90,14 +90,12 @@ async function loadCase(caseId) {
   $("#verify-status").textContent = "";
   $("#stat-chain").textContent = "Checking…";
   state.artifacts = artifacts;
-  state.eventCounts = events.reduce((m, e) => ((m[e.artifact_id] = (m[e.artifact_id] || 0) + 1), m), {});
 
   $("#case-title").textContent = caseTitle(c);
   $("#case-scope").textContent = c.scope || "";
   $("#synthetic-badge").hidden = !c.synthetic;
   $("#stat-artifacts").textContent = c.artifact_count;
   $("#stat-statements").textContent = c.statement_count;
-  $("#stat-events").textContent = c.event_count;
   renderArtifacts();
   await refreshAnalysis(caseId);
   if (state.caseId !== caseId) return;
@@ -112,7 +110,7 @@ function renderArtifacts() {
   const rows = state.artifacts.map((a) => el("tr", { "data-id": a.id },
     el("td", {class:"file-cell"}, el("button", {class:"link", onclick:() => openArtifact(a)}, a.filename),
       el("small", {class:"muted"}, TYPES[a.type] || a.type)),
-    el("td", { class: "num" }, state.eventCounts[a.id] || "—"),
+    el("td", { class: "num" }, "—"),
     el("td", { class: "integrity" }, el("button", { class: "small", onclick: async (e) => { await verify(a.id, e.target.closest("td")); checkChain(); } }, "Verify")),
   ));
   if (!rows.length) rows.push(el("tr", {}, el("td", {colspan:"3"}, "This case has no evidence files.")));
@@ -343,6 +341,14 @@ async function refreshAnalysis(cid) {
     api(base+"/claims"),api(base+"/accounts"),api(base+"/requests"),
     api(base+"/timeline?calibrated="+$("#calibrated").checked),api(base+"/observations?calibrated="+$("#calibrated").checked)]);
   if (state.caseId!==cid) return;
+  const eventCounts = new Map();
+  for (const event of events) {
+    eventCounts.set(event.artifact_id, (eventCounts.get(event.artifact_id) || 0) + 1);
+  }
+  $("#stat-events").textContent = events.length;
+  for (const cell of document.querySelectorAll("#artifacts [data-id] td.num")) {
+    cell.textContent = eventCounts.get(cell.parentElement.dataset.id) || "—";
+  }
   const findings = claims.filter(c => c.finding);
   const cachedCount = findings.filter(c => c.source === "cached").length;
   $("#analysis-status").textContent = findings.length
@@ -416,9 +422,12 @@ async function analyzeCase() {
   location.hash = "statements-section";
   status.textContent = "Checking statements against the evidence…";
   try {
-    await submit("/cases/"+cid+"/analyze");
+    const result = await submit("/cases/"+cid+"/analyze");
     if (cid === state.caseId) {
       await refreshAnalysis(cid);
+      if (cid === state.caseId && result.parse_errors?.length) {
+        status.textContent += " · " + result.parse_errors.map(error => `${error.filename}: ${error.error}`).join(" · ");
+      }
       checkChain();
     }
   } catch(err) {

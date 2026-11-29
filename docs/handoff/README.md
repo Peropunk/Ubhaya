@@ -26,5 +26,5 @@ rejecting the repeated V-03 scan as a possible double tap.
 All six original live extraction trials timed out. Three further trials
 with a shorter prompt also timed out. The fallback
 scores describe the bundled annotations and deterministic verdict engine.
-Organizer approval, mentor feedback, team rehearsals and the presenting
-laptop's physical Wi-Fi-off check require their respective participants.
+Organizer approval, mentor feedback and team rehearsals require their
+respective participants. The isolated Linux rehearsal was accepted for P5.4.

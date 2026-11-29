@@ -68,18 +68,20 @@ def analyze(cid: str):
                     audit.append(conn, cid, "api", "events_parse_failed", error)
         events = list_events(conn, cid)
         claims = findings(conn, cid)
-        if events:
-            case_window = (min(datetime.fromisoformat(e["t_min"]) for e in events),
-                           max(datetime.fromisoformat(e["t_max"]) for e in events))
+        # Captured posts are supplemental timeline records outside the PC-14 rules.
+        matching_events = [e for e in events if e["action"] != "web_post"]
+        if matching_events:
+            case_window = (min(datetime.fromisoformat(e["t_min"]) for e in matching_events),
+                           max(datetime.fromisoformat(e["t_max"]) for e in matching_events))
         for claim in claims:
-            if events:
+            if matching_events:
                 try:
                     low, high = claim_window(claim["quote"], settings["case_date"], case_window)
                 except ValueError as exc:
                     raise HTTPException(422, f"Cannot resolve time for {claim['id']}: {exc}") from exc
                 claim["t_min"], claim["t_max"] = low.isoformat(), high.isoformat()
                 conn.execute("UPDATE claims SET t_min=?,t_max=? WHERE id=?", (claim["t_min"], claim["t_max"], claim["id"]))
-            result = match(claim, events, settings)
+            result = match(claim, matching_events, settings)
             if claim["finding"]:
                 assignments = ", ".join(f"{key}=?" for key in result)
                 conn.execute(f"UPDATE findings SET {assignments} WHERE claim_id=?",

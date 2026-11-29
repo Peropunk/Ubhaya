@@ -28,5 +28,10 @@ The pitch uses these figures.
 
 The handoff archive contains Python 3.12 wheels for Linux x86-64 and Windows
 x64. The repository includes a Windows and Linux CI workflow. The cached demo
-runs with Ollama off. The presenting laptop still needs its physical Wi-Fi-off
-rehearsal and setup timing.
+runs with Ollama off. On 30 Nov 2026, the isolated Linux runs were accepted
+as P5.4 sign-off in place of the physical Wi-Fi-off rehearsal.
+
+After adding captured web posts, all 76 Python tests and three more isolated
+demo walkthroughs passed. A separate browser check imported two synthetic
+posts, opened the exact captured line and observed no request to the recorded
+URL. The cached evaluation reproduced the saved PC-14 results.

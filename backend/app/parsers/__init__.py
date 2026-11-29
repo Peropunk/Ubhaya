@@ -7,7 +7,7 @@ from pathlib import Path
 from ..db import fetch_all, insert, next_id
 from ..intake import audit
 from ..timeengine import event_range
-from . import camera, chat, door, pc_log, upi
+from . import camera, chat, door, pc_log, upi, web_post
 
 PARSERS = {
     "door_log": door.parse,
@@ -15,6 +15,7 @@ PARSERS = {
     "bank_upi": upi.parse,
     "cctv_still": camera.parse,
     "chat_export": chat.parse,
+    "web_post_capture": web_post.parse,
 }
 
 
@@ -29,7 +30,7 @@ def parse_artifact(conn: sqlite3.Connection, artifact: dict, actor: str = "syste
             ev["t_min"], ev["t_max"] = event_range(
                 artifact["type"], ev["original_time"], ev["original_tz"],
             )
-        except ValueError as exc:
+        except (ValueError, OverflowError) as exc:
             raise ValueError(f"{artifact['filename']} {ev['locator']}: {exc}") from exc
 
     conn.execute("DELETE FROM events WHERE artifact_id = ?", (artifact["id"],))
