@@ -213,6 +213,7 @@ macOS, use `.venv/bin/python`.
 | `python manage.py load-demo` | Loads the synthetic case if it is absent. |
 | `python manage.py verify` | Re-hashes stored artifacts and checks each case's audit chain. |
 | `python manage.py test` | Runs the Python tests. GitHub Actions runs setup and tests on Windows and Linux. |
+| `python manage.py rehearse` | Runs three Chromium walkthroughs in a temporary cached workspace. Requires Node.js, Playwright and a local Chromium browser. |
 | `python eval/run_eval.py` | Scores the cached demo in a temporary database. Expected results include 18 correct verdicts, five planted contradictions, zero false claim contradictions, a V-03 timeline alert and a manual-time flag for the blurry frame. |
 | `python manage.py make-demo` | Regenerates the synthetic fixtures in `data/demo_case/`. |
 
@@ -220,15 +221,20 @@ macOS, use `.venv/bin/python`.
 and reviews in that database. For a clean rehearsal, set `UBHAYA_DATA_DIR` to a
 new directory before loading the demo and starting the server.
 
-For an optional automated browser rehearsal, install Node.js, Playwright and
-its Chromium browser. With Playwright available to Node, load a clean demo
-database and start the server in cached mode with a working PDF renderer. Run
-`node scripts/verify_demo.cjs` from another terminal in the repository folder.
-The script expects case `C001`, records synthetic reviews, and verifies three
-walkthroughs and exports. Set `UBHAYA_DEMO_URL` to the server origin if you
-changed the port, `UBHAYA_PLAYWRIGHT` to the Playwright module path if installed
-outside the repo, or `UBHAYA_CHROMIUM` to use a specific browser executable
-for the test.
+For the Phase 5 rehearsal, install Node.js, Playwright and its Chromium browser
+on the presenting laptop before switching off Wi-Fi. Run
+`python manage.py rehearse` from the project environment. The command starts
+its own local server, loads a fresh synthetic case and runs three browser
+walkthroughs, including report exports. Each run must print
+`Browser walkthrough N passed`. Keep the output with the build revision
+and presenting laptop used for sign-off.
+
+Set `UBHAYA_PLAYWRIGHT` to the Playwright module path if installed outside
+the repository. Set `UBHAYA_CHROMIUM` to use a specific browser for the
+walkthrough, or `UBHAYA_BROWSER` for the PDF renderer. To test a server you
+have already started, run `node scripts/verify_demo.cjs` with
+`UBHAYA_DEMO_URL` set to its origin if you changed the port. The browser
+script adds synthetic reviews to case `C001` on that server.
 
 ## Repository layout
 

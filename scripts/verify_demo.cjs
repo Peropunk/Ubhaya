@@ -62,6 +62,12 @@ for(let round=0;round<3;round++){
  await page.getByText('The camera ranges allow the corridor sighting to precede the entrance.',{exact:false}).waitFor();
  await page.locator('#calibrated').check();
  await page.getByText('The camera ranges allow the corridor sighting to precede the entrance.',{exact:false}).waitFor({state:'hidden'});
+ const camera=page.getByRole('button',{name:/overlay 22:05:40 → 22:12:40 ± 60 s.*Open frame 1/});
+ await camera.press('Enter');
+ const frame=page.locator('#viewer').getByRole('img',{name:'Stored CCTV frame from cctv/cam_b_2205.png'});
+ await frame.waitFor();
+ assert(await frame.evaluate(async image=>{await image.decode(); return image.naturalWidth>0;}));
+ await page.locator('#viewer-close').click();
  const alert=page.locator('#timeline article').filter({hasText:'42 seconds apart'});
  const review=alert.locator('form');
  await review.getByLabel('Reviewer',{exact:true}).fill('Demo reviewer');

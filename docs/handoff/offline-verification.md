@@ -15,6 +15,12 @@ that a pending suggestion leaves a closed claim drawer closed. All 74 Python
 tests passed. PDF rendering in the root-mapped network namespace used a
 temporary Chromium launcher.
 
+The one-command rehearsal, `python manage.py rehearse`, also passed three
+successive walkthroughs in a loopback-only environment while the host Wi-Fi
+remained on. It starts a local server in a temporary workspace and deletes the
+synthetic review data when it exits. The rehearsal also opens the calibrated
+CAM-B frame from the timeline.
+
 The saved evaluation reproduced 18 of 18 matching claim spans and verdicts,
 five planted claim contradictions and zero false claim contradictions. It
 also identified the V-03 timeline alert and the blurry frame for manual entry.

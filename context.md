@@ -26,7 +26,7 @@ bash scripts/setup_offline.sh
 
 Open <http://127.0.0.1:8000/ui/> and select **Analyze case** in **Overview** to jump to **Statements**. Open the file-copy claim and inspect its supporting USB event at PC-14 row 22 and the copy events at rows 23–31. In **Timeline**, toggle calibration and review the V-03 repeat. Export from **Requests & report**.
 
-- **Ollama is optional for the bundled demo.** Cached mode uses exact-quote annotations and template suggestions. New uncached statements can call Ollama for automatic extraction. Manual claims are also supported.
+- **Ollama is optional for the bundled demo.** Cached mode uses exact-quote annotations and template suggestions. For uncached statements, enter claims manually or enable live extraction.
 - For live AI, start Ollama on the same machine as UBHAYA, install a local model, and set `UBHAYA_EXTRACT_MODE=live` and `UBHAYA_MODEL` before launching UBHAYA. The backend uses `127.0.0.1:11434`. Use a fresh `UBHAYA_DATA_DIR` for comparison because stored claims are reused. Your teammate does not need access to your laptop.
 - PDF export needs a local Chromium-based browser. The app looks on PATH and in standard Edge, Chrome and Brave install folders on Windows. Set `UBHAYA_BROWSER` to the executable path if discovery or rendering fails. JSON export has no browser dependency.
 
@@ -64,4 +64,4 @@ Artifact verification compares stored bytes with the intake digest. Audit verifi
 3. **Presenting-laptop check.** Time setup and run the full demo three times with Wi-Fi off on the designated machine. The Linux loopback-only run verifies an offline environment on the development machine.
 4. **Event sign-off.** Written organiser approval, checkpoint feedback, team sign-offs and two timed presenter rehearsals remain open. The organiser message is a [draft](docs/handoff/organiser-draft.md). Final freeze and submission depend on the remaining gates and organiser instructions.
 
-For regression checks, use `python manage.py test` and `python eval/run_eval.py` from the project virtual environment. With the demo running and Playwright installed, `node scripts/verify_demo.cjs` exercises the browser path and writes synthetic review records. Start those checks from a fresh synthetic case when comparing runs.
+For regression checks, use `python manage.py test` and `python eval/run_eval.py` from the project virtual environment. Once Node.js, Playwright and Chromium are installed, `python manage.py rehearse` runs three browser walkthroughs using a temporary synthetic case.
