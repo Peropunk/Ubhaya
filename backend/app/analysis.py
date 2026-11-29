@@ -197,6 +197,7 @@ def report(cid: str):
                   not conn.execute("SELECT 1 FROM events WHERE artifact_id=?", (a["id"],)).fetchone()]
         return dict(manual_time_required=manual, section_63_checklist=CHECKLIST, checklist_source=LEGAL_SOURCE, requests=requests(cid), observations=observations(cid), case=case, claims=claims, events=list_events(conn,cid), reviews=reviews,
                     integrity=integrity.check(conn, cid),
+                    statements=fetch_all(conn, "SELECT id, artifact_id, speaker, role, language FROM statements WHERE case_id=? ORDER BY id", (cid,)),
                     artifacts=[{key: value for key, value in a.items() if key != "path"} for a in service.list_artifacts(conn,cid)], audit=audit.verify(conn,cid),
                     limitations=["Synthetic case. Device activity alone cannot identify the operator."])
 
