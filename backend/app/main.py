@@ -24,6 +24,7 @@ app = FastAPI(title="UBHAYA", version="0.1.0",
 app.add_middleware(SecurityMiddleware)
 
 MEDIA_TYPES = {".csv": "text/csv; charset=utf-8", ".txt": "text/plain; charset=utf-8",
+               ".jsonl": "text/plain; charset=utf-8",
                ".json": "application/json", ".png": "image/png"}
 
 

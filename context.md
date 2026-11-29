@@ -26,7 +26,7 @@ bash scripts/setup_offline.sh
 
 Open <http://127.0.0.1:8000/ui/> and select **Analyze case** in **Overview** to jump to **Statements**. Open the file-copy claim and inspect its supporting USB event at PC-14 row 22 and the copy events at rows 23–31. In **Timeline**, toggle calibration and review the V-03 repeat. Export from **Requests & report**.
 
-- **Ollama is optional for the bundled demo.** Cached mode uses exact-quote annotations and template suggestions. New uncached statements can call Ollama for automatic extraction. Manual claims are also supported.
+- **Ollama is optional for the bundled demo.** Cached mode uses exact-quote annotations and template suggestions. For uncached statements, enter claims manually or enable live extraction.
 - For live AI, start Ollama on the same machine as UBHAYA, install a local model, and set `UBHAYA_EXTRACT_MODE=live` and `UBHAYA_MODEL` before launching UBHAYA. The backend uses `127.0.0.1:11434`. Use a fresh `UBHAYA_DATA_DIR` for comparison because stored claims are reused. Your teammate does not need access to your laptop.
 - PDF export needs a local Chromium-based browser. The app looks on PATH and in standard Edge, Chrome and Brave install folders on Windows. Set `UBHAYA_BROWSER` to the executable path if discovery or rendering fails. JSON export has no browser dependency.
 
@@ -51,7 +51,7 @@ Claim detail includes **Why this finding?** with the saved verdict, claim window
 - Cached evaluation matched **18 of 18 claim spans and verdicts**, found **five planted contradictions**, and recorded zero false claim contradictions. The V-03 double tap is a separate alert, reviewed as a suspected false alarm. See [evaluation results](docs/handoff/evaluation.json).
 - The demo has 12 artifacts, 3 statements and 276 events before manual time entry. PC-14 row 22 retains `16:44:05Z` and gets an IST range of `22:13:05–22:15:05`. The possible camera ordering conflict clears after calibration.
 - The built-in overlay reader and Tesseract both read the clear frames. The built-in reader requests manual time for the blurry frame. See [overlay results](docs/handoff/overlay-results.md).
-- The five-minute narrated backup, six-slide pitch, and sample reviewed JSON and PDF reports are complete. Files live under `docs/handoff/`. The workspace-level ZIP is a separate packaging snapshot. Later source edits require a rebuild before distributing an updated ZIP.
+- The Phase 6 candidate includes a current five-minute narrated backup, a short browser clip, the six-slide pitch and reviewed JSON/PDF reports. Files live under `docs/handoff/`. The candidate ZIP bundles that snapshot with offline Python wheels. Later source edits require a package rebuild.
 
 ## Integrity boundary
 
@@ -61,7 +61,7 @@ Artifact verification compares stored bytes with the intake digest. Audit verifi
 
 1. **Live extraction qualification.** The plan requires at least 15 of 18 claims correct and under 30 seconds per statement. Gemma 2B and Qwen2.5 0.5B timed out on the development laptop. Three further short-prompt trials also timed out. Report live results separately from cached evaluation. For evidence, use [the original benchmark](docs/handoff/model-benchmark.json) and [the short-prompt rerun](docs/handoff/model-benchmark-short-prompt.json).
 2. **Windows CI result.** Native Windows tests, setup and PDF export passed locally on 28 Nov. Confirm the GitHub Actions Windows job is green after the next push.
-3. **Presenting-laptop check.** Time setup and run the full demo three times with Wi-Fi off on the designated machine. The Linux loopback-only run verifies an offline environment on the development machine.
+3. **Presenting-laptop setup timing.** The isolated Linux rehearsal was accepted for P5.4. The presenting-laptop setup timing in P0.8 remains open.
 4. **Event sign-off.** Written organiser approval, checkpoint feedback, team sign-offs and two timed presenter rehearsals remain open. The organiser message is a [draft](docs/handoff/organiser-draft.md). Final freeze and submission depend on the remaining gates and organiser instructions.
 
-For regression checks, use `python manage.py test` and `python eval/run_eval.py` from the project virtual environment. With the demo running and Playwright installed, `node scripts/verify_demo.cjs` exercises the browser path and writes synthetic review records. Start those checks from a fresh synthetic case when comparing runs.
+For regression checks, use `python manage.py test` and `python eval/run_eval.py` from the project virtual environment. Once Node.js, Playwright and Chromium are installed, `python manage.py rehearse` runs three browser walkthroughs using a temporary synthetic case.

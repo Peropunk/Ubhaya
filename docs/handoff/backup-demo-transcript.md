@@ -1,22 +1,22 @@
 # Five-minute backup walkthrough
 
 This narrated walkthrough uses captures from the running synthetic demo.
-The local voice is synthesized. The original browser interaction recording
-is available separately.
+The local voice is synthesized. A short browser interaction recording of the
+same build is available separately.
 
 ## 00:00 · Case overview
 
 This is Ubhaya, an offline prototype for reviewing the fictional P C fourteen
 case. We start at the evidence intake screen. There are twelve artifacts,
 three statements, and two hundred and seventy-six parsed events. The
-artifact list shows the source and a fingerprint for each original file.
-Clicking Verify all hashes recalculates those fingerprints. The case header
-also displays the audit chain status.
+artifact list shows each source. Open a file to see the fingerprint of its
+stored original. Clicking Verify all hashes recalculates those fingerprints.
+The case summary also displays the audit chain status.
 
 ## 00:35 · Statements
 
 The case contains statements in English, Hinglish and Hindi. Analyze case
-loads the bundled exact-quote annotations and runs the deterministic
+loads the bundled exact-quote annotations, labels them cached, and runs the deterministic
 matcher. The colored claims are interactive. Each one opens its verdict
 and supporting records. The cached benchmark matched all eighteen expected
 quote spans and verdicts. The local model comparison remains open because
@@ -69,8 +69,8 @@ export the case as JSON or a printable PDF.
 ## 04:27 · Results and limitations
 
 The account board groups supported, contradicted and open claims for each
-speaker. The synthetic evaluation found all five planted contradictions.
+speaker. The synthetic evaluation found all five planted contradictions
+and zero false claim contradictions in the cached run.
 The double-tap alert is tracked separately and the reviewed export shows
 the analyst's decision. The repeatable cached workflow can run with only
-the local server available. The next project gate is live extraction
-qualification and a run on the laptop selected for the presentation.
+the local server available. Live extraction qualification remains open.

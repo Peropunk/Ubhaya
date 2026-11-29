@@ -13,6 +13,7 @@ window.TimelineChart = (() => {
     badge_in: "badge in", badge_out: "badge out", logon: "logon", logoff: "logoff",
     usb_connected: "USB in", usb_removed: "USB out", file_copy: "file copy", file_access: "file read",
     upi_debit: "UPI paid", upi_credit: "UPI received", chat_message: "chat", camera_sighting: "sighting",
+    web_post: "web post",
   };
   const view = { key: null, start: null };
 
@@ -51,7 +52,7 @@ window.TimelineChart = (() => {
 
   function laneName(key, artifacts) {
     const a = artifacts.find((x) => x.id === key);
-    return a ? a.filename.replace(/\.(csv|txt)$/, "") : key;
+    return a ? a.filename.replace(/\.(csv|txt|jsonl)$/, "") : key;
   }
 
   // Merge same-action events whose ranges touch (nine file copies become one bar).
@@ -59,7 +60,7 @@ window.TimelineChart = (() => {
     const groups = [];
     for (const e of [...list].sort((a, b) => ms(a.t_min) - ms(b.t_min))) {
       const last = groups[groups.length - 1];
-      if (last && last.action === e.action && ms(e.t_min) <= last.t_max) {
+      if (last && last.action === e.action && e.action !== "web_post" && ms(e.t_min) <= last.t_max) {
         last.events.push(e);
         last.t_max = Math.max(last.t_max, ms(e.t_max));
       } else {

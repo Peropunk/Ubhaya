@@ -147,7 +147,10 @@ def report_html(report) -> str:
         for c in group:
             f = c.get("finding") or {}
             verdict = f.get("verdict")
-            rows.append([f'<span class="mono nowrap">{_e(c["id"])}</span>', f"<blockquote>{_e(c['quote'])}</blockquote>",
+            claim_text = f"<blockquote>{_e(c['quote'])}</blockquote>"
+            if c.get("source") == "cached":
+                claim_text += '<span class="muted">Cached claim</span>'
+            rows.append([f'<span class="mono nowrap">{_e(c["id"])}</span>', claim_text,
                          _tag(VERDICTS.get(verdict, "Not analysed"), verdict or "neutral")
                          + (f'<br><span class=muted>{_e(f.get("strength"))}</span>' if f.get("strength") else ""),
                          _e(", ".join(f.get("rule_ids") or [])) or '<span class=muted>none</span>',

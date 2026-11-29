@@ -81,6 +81,27 @@ the VS Code browser preview. Use `Ctrl+C` in the server terminal to stop it.
 4. On the timeline alert for repeated V-03 badge scans 42 seconds apart, enter a reviewer name, choose **reject**, enter a reason such as “The repeated scan may be a double tap,” and select **Save review**. Leave the blurry CAM-B frame flagged as **Manual time required** to show the unresolved evidence.
 5. Open **Accounts** to browse findings by speaker. In **Requests & report**, read the ranked evidence requests and select **Download JSON** or **Download PDF** to export the reviewed case.
 
+## Import a captured web post
+
+Save synthetic captures as UTF-8 JSON Lines with one post per line. Include an
+ISO timestamp with a UTC offset, the author, the recorded URL and the post text.
+
+```json
+{"published_at":"2025-12-03T16:44:05Z","author":"Demo operator","url":"https://pc14.example/posts/1","text":"Synthetic capture for the PC-14 timeline."}
+```
+
+With the demo running, save the example as `posts.jsonl` and upload it to
+`C001`. Use `curl.exe` in Windows PowerShell.
+
+```bash
+curl -fsS -F 'type=web_post_capture' -F 'source=Synthetic capture' -F 'file=@posts.jsonl' http://127.0.0.1:8000/cases/C001/artifacts
+```
+
+Refresh the case and select **Analyze case**. The timeline links each post to
+its exact line in the hashed file. The JSON report includes the author,
+timestamp and post text. Captured URLs are stored as text and the PC-14
+matching rules continue to use the original evidence sources.
+
 ## PDF export
 
 JSON export works after the standard Python setup. PDF rendering uses a local
@@ -131,17 +152,20 @@ folder using `--no-index`. If you plan to
 export PDFs offline, install and rehearse the local browser renderer before
 disconnecting.
 
-The separate handoff ZIP contains an earlier source snapshot and Python 3.12
-wheels for Windows x64 and Linux x86-64. Use the current checkout for the latest
-interface.
+The Phase 6 handoff candidate ZIP contains the source, synthetic case, pitch
+and Python 3.12 wheels for Linux x86-64 and Windows x64. Extract the ZIP, open
+its `Ubhaya` directory and start with [step 2](#2-set-up-and-start-the-server).
+The package assumes Python and a local browser are already installed.
 
 ## Optional live extraction with Ollama
 
-The standard demo uses the bundled annotations and can run with Ollama closed.
+The standard demo uses bundled annotations with Ollama closed. The Statements
+summary, claim details and PDF label claims loaded from the bundle as cached.
+For a statement without bundled annotations or saved claims, use **Add manual
+claim** in Statements or enable live extraction.
+
 Live extraction and live alternative suggestions call the Ollama service at
-`127.0.0.1:11434` on the laptop running UBHAYA. A statement with neither a
-bundled annotation nor saved claims can also need Ollama for automatic
-extraction. You can enter manual claims in **Statements**.
+`127.0.0.1:11434` on the laptop running UBHAYA.
 
 To try live mode, start Ollama and make sure `ollama list` shows the model you
 want to use. The examples use `gemma:2b`. Substitute the exact installed model
@@ -211,22 +235,28 @@ macOS, use `.venv/bin/python`.
 | `python manage.py load-demo` | Loads the synthetic case if it is absent. |
 | `python manage.py verify` | Re-hashes stored artifacts and checks each case's audit chain. |
 | `python manage.py test` | Runs the Python tests. GitHub Actions runs setup and tests on Windows and Linux. |
-| `python eval/run_eval.py` | Scores the cached demo in a temporary database. Expected result is 18 correct verdicts, five planted contradictions, and zero false contradictions. Run from a terminal with the default extraction mode. |
+| `python manage.py rehearse` | Runs three Chromium walkthroughs in a temporary cached workspace. Requires Node.js, Playwright and a local Chromium browser. |
+| `python eval/run_eval.py` | Scores the cached demo in a temporary database. Expected results include 18 correct verdicts, five planted contradictions, zero false claim contradictions, a V-03 timeline alert and a manual-time flag for the blurry frame. |
 | `python manage.py make-demo` | Regenerates the synthetic fixtures in `data/demo_case/`. |
 
 `load-demo --fresh` deletes the configured SQLite database, including all cases
 and reviews in that database. For a clean rehearsal, set `UBHAYA_DATA_DIR` to a
 new directory before loading the demo and starting the server.
 
-For an optional automated browser rehearsal, install Node.js, Playwright and
-its Chromium browser. With Playwright available to Node, load a clean demo
-database and start the server in cached mode with a working PDF renderer. Run
-`node scripts/verify_demo.cjs` from another terminal in the repository folder.
-The script expects case `C001`, records synthetic reviews, and verifies three
-walkthroughs and exports. Set `UBHAYA_DEMO_URL` to the server origin if you
-changed the port, `UBHAYA_PLAYWRIGHT` to the Playwright module path if installed
-outside the repo, or `UBHAYA_CHROMIUM` to use a specific browser executable
-for the test.
+For the Phase 5 rehearsal, install Node.js, Playwright and its Chromium browser
+on the presenting laptop before switching off Wi-Fi. Run
+`python manage.py rehearse` from the project environment. The command starts
+its own local server, loads a fresh synthetic case and runs three browser
+walkthroughs, including report exports. Each run must print
+`Browser walkthrough N passed`. Keep the output with the build revision
+and presenting laptop used for sign-off.
+
+Set `UBHAYA_PLAYWRIGHT` to the Playwright module path if installed outside
+the repository. Set `UBHAYA_CHROMIUM` to use a specific browser for the
+walkthrough, or `UBHAYA_BROWSER` for the PDF renderer. To test a server you
+have already started, run `node scripts/verify_demo.cjs` with
+`UBHAYA_DEMO_URL` set to its origin if you changed the port. The browser
+script adds synthetic reviews to case `C001` on that server.
 
 ## Repository layout
 

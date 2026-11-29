@@ -5,6 +5,7 @@
     python manage.py make-demo    regenerate data/demo_case from data/make_demo_case.py
     python manage.py verify       check every artifact hash and audit chain
     python manage.py test         run the test suite
+    python manage.py rehearse     run three browser walkthroughs in a temporary workspace
 
 The Makefile targets (make run, make test, make load-demo) call these.
 """
@@ -84,6 +85,43 @@ def cmd_test(args) -> int:
     return subprocess.call([sys.executable, "-m", "pytest", *args.pytest_args], cwd=ROOT)
 
 
+def cmd_rehearse(args) -> int:
+    import socket
+    import time
+    from tempfile import TemporaryDirectory
+    from threading import Thread
+
+    import uvicorn
+
+    node = shutil.which("node")
+    if node is None:
+        print("Install Node.js, Playwright and its Chromium browser before rehearsing.", file=sys.stderr)
+        return 1
+
+    with TemporaryDirectory(prefix="ubhaya-rehearsal-") as directory, socket.socket() as listener:
+        os.environ.update(UBHAYA_DATA_DIR=directory, UBHAYA_EXTRACT_MODE="cached")
+        cmd_load_demo(args)
+        sys.stdout.flush()
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+        config = uvicorn.Config("app.main:app", log_level="warning")
+        server = uvicorn.Server(config)
+        worker = Thread(target=server.run, kwargs={"sockets": [listener]})
+        worker.start()
+        try:
+            deadline = time.monotonic() + 15
+            while not server.started and worker.is_alive() and time.monotonic() < deadline:
+                worker.join(timeout=0.05)
+            if not server.started:
+                print("The local rehearsal server did not start.", file=sys.stderr)
+                return 1
+            env = dict(os.environ, UBHAYA_DEMO_URL=f"http://127.0.0.1:{port}")
+            return subprocess.call([node, str(ROOT / "scripts" / "verify_demo.cjs")], cwd=ROOT, env=env)
+        finally:
+            server.should_exit = True
+            worker.join()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="UBHAYA project commands")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -100,6 +138,7 @@ def main() -> int:
     p = sub.add_parser("test")
     p.add_argument("pytest_args", nargs=argparse.REMAINDER)
     p.set_defaults(func=cmd_test)
+    sub.add_parser("rehearse").set_defaults(func=cmd_rehearse, fresh=False)
     args = parser.parse_args()
     return args.func(args)
 

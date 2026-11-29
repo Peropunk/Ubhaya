@@ -26,7 +26,9 @@ Status: **frozen v1**. Changing anything in this file needs a message to everyon
 | Review | `id, target_id, reviewer, decision, reason, edit, time` | `decision`: accept, reject, edit. Also written to the audit chain |
 | AuditEntry | `case_id, seq, time, actor, action, payload, payload_hash, prev_hash, entry_hash` | see below |
 
-**Artifact types:** `door_log`, `pc_event_log`, `bank_upi`, `chat_export`, `cctv_still`, `statement`, `calibration`, `site_config`.
+**Artifact types:** `door_log`, `pc_event_log`, `bank_upi`, `chat_export`, `cctv_still`, `statement`, `calibration`, `site_config`, `web_post_capture`.
+
+A `web_post_capture` contains UTF-8 JSON Lines with `published_at` (ISO datetime with offset), `author`, `url` and `text`. Analysis emits a `web_post` event with the original physical line number and a ±60 s IST range. The URL is stored as metadata. These records appear in the timeline and JSON report as supplemental evidence.
 
 **Event actions** (closed list, extend only via this file): `badge_in`, `badge_out`, `logon`, `logoff`, `usb_connected`, `usb_removed`, `file_copy`, `file_access`, `upi_debit`, `upi_credit`, `chat_message`, `camera_sighting`.
 
