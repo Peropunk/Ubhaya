@@ -1,10 +1,26 @@
 """Checkpoint flows through the public API with local inference switched off."""
+import hashlib
+import json
+
+import pytest
+
+from app import extract
+from app.config import DEMO_CASE_DIR
 from app.db import connect
+from app.extract import alternatives
 from app.intake.audit import verify
+from app.report import report_html
+from eval.run_eval import evaluate
+
+
+def unexpected_model_call(*args, **kwargs):
+    pytest.fail("Cached mode called Ollama")
 
 
 def test_analysis_review_and_report(client, demo_case, monkeypatch):
     monkeypatch.setenv("UBHAYA_EXTRACT_MODE","cached")
+    monkeypatch.setattr(extract, "extract_claims", unexpected_model_call)
+    monkeypatch.setattr(alternatives, "select_alternatives", unexpected_model_call)
     cid = demo_case["case"]["id"]
     base = "/cases/"+cid
     counts = client.post(base+"/analyze")
@@ -13,10 +29,19 @@ def test_analysis_review_and_report(client, demo_case, monkeypatch):
         {"claims":18,"events":276,"findings":18,"parse_errors":[]}
     assert len(counts.json()["findings_sha256"]) == 64
     claims = client.get(base+"/claims").json()
+    assert {claim["source"] for claim in claims} == {"cached"}
     copy = next(c for c in claims if c["action"]=="file_copy")
     assert copy["finding"]["verdict"] == "supported"
     evidence = client.get("/claims/"+copy["id"]).json()["events"]
     assert {e["locator"] for e in evidence} == {f"row {n}" for n in range(22,32)}
+    conflict = next(c for c in claims if c["action"] == "personal_copy")
+    url = "/claims/" + conflict["id"]
+    suggestions = client.post(url + "/alternatives")
+    assert suggestions.status_code == 200
+    detail = client.get(url).json()
+    event_ids = {e["id"] for e in detail["events"]}
+    assert 1 <= len(detail["alternatives"]) <= 3
+    assert all(not a["ai_generated"] and set(a["event_ids"]) <= event_ids for a in detail["alternatives"])
     assert client.post(base+"/analyze").json() == counts.json()
     assert client.get(base+"/claims").json() == claims
     before = client.get(base+"/observations?calibrated=false").json()
@@ -28,6 +53,7 @@ def test_analysis_review_and_report(client, demo_case, monkeypatch):
                                           "target_id":double["id"],"decision":"reject"})
     assert review.status_code == 200, review.text
     report = client.get(base+"/report.json").json()
+    assert report_html(report).count("Cached claim") == 18
     assert [r["id"] for r in report["reviews"]] == [review.json()["id"]]
     assert len(report["manual_time_required"]) == 1
     aid = report["manual_time_required"][0]
@@ -37,6 +63,70 @@ def test_analysis_review_and_report(client, demo_case, monkeypatch):
     assert [r["catalogue_id"] for r in report["requests"][:3]] == ["visitor_register","dhaba_cctv","telecom_location"]
     with connect() as conn:
         assert verify(conn,cid)["ok"]
+
+
+@pytest.mark.parametrize("cache_contents, message", [
+    (None, "No cached claims"),
+    ("{}", "Invalid cached claims"),
+    ("[", "Cannot read cached claims"),
+    ("out-of-bounds", "Cached quote does not match"),
+])
+def test_unusable_cache_never_calls_live_extraction(client, demo_case, monkeypatch, tmp_path, cache_contents, message):
+    monkeypatch.setenv("UBHAYA_EXTRACT_MODE", "cached")
+    monkeypatch.setattr(extract, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(extract, "extract_claims", unexpected_model_call)
+    base = f"/cases/{demo_case['case']['id']}"
+    statement = client.get(base + "/statements").json()[0]
+    if cache_contents is not None:
+        directory = tmp_path / "cache"
+        directory.mkdir()
+        original = statement["text"]
+        digest = hashlib.sha256(original.encode()).hexdigest()
+        if cache_contents == "out-of-bounds":
+            cache_contents = json.dumps([dict(type="action", quote=original[-12:],
+                                              char_start=len(original) - 12, char_end=len(original) + 1)])
+        (directory / f"{digest}.json").write_text(cache_contents, encoding="utf-8")
+
+    url = f"{base}/statements/{statement['id']}"
+    response = client.post(url + "/extract")
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+    quote = statement["text"][:12]
+    manual = client.post(url + "/manual-claims", json={"quote": quote, "char_start": 0, "type": "action"})
+    assert manual.status_code == 200
+    assert client.post(url + "/extract").json() == [manual.json()]
+    assert manual.json()["source"] == "manual"
+
+
+def test_live_extraction_still_uses_the_local_model(client, demo_case, monkeypatch):
+    monkeypatch.setenv("UBHAYA_EXTRACT_MODE", "live")
+    base = f"/cases/{demo_case['case']['id']}"
+    statement = client.get(base + "/statements").json()[0]
+    quote = statement["text"][:12]
+
+    def extract_from_model(supplied, case_date):
+        assert supplied["id"] == statement["id"]
+        assert case_date == "2025-12-03"
+        return [dict(type="action", quote=quote, char_start=0, char_end=len(quote))]
+
+    monkeypatch.setattr(extract, "extract_claims", extract_from_model)
+    response = client.post(f"{base}/statements/{statement['id']}/extract")
+    assert response.status_code == 200
+    assert [(claim["quote"], claim["source"]) for claim in response.json()] == [(quote, "llm")]
+
+
+def test_cached_evaluation_records_planted_alert_and_failure(monkeypatch):
+    monkeypatch.setenv("UBHAYA_EXTRACT_MODE", "cached")
+    result = evaluate()
+    key = json.loads((DEMO_CASE_DIR / "answers.json").read_text(encoding="utf-8"))
+    assert result["claim_sources"] == {"cached": 18}
+    assert result["correct_verdicts"] == result["found"] == result["expected"] == 18
+    assert result["contradictions_found"] == len(key["planted"]["real_contradictions"])
+    assert result["false_contradictions"] == 0
+    assert result["false_alarm"] == {"source": key["planted"]["false_alarm"], "flagged": True}
+    assert result["known_failure"] == {"source": key["planted"]["known_failure"], "manual_time_required": True}
+    assert result["top_requests"] == key["expected_requests_top3"]
 
 
 def test_chat_and_overlay_keep_source_locators(demo_case,client):

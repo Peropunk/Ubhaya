@@ -27,14 +27,15 @@ Status of every chunk in the development plan. Update this when a chunk's "done 
 | P3.2 | CCTV overlay and manual time | Done for the demo stills | Two readable frames, one manual entry |
 | P3.3 | Clock calibration | Done | CAM-B becomes 22:12:40 ± 60 s |
 | P3.4–P3.5 | Rules and verdicts | Verified on PC-14 | `tests/test_analysis.py` |
-| P3.6, P5.2 | Evaluation and saved results | Done in cached mode | [Evaluation](handoff/evaluation.json) |
+| P3.6, P5.2 | Evaluation and saved results | Done in cached mode. Results rerun and checked against the pitch, including the badge alert and the manual-time flag | [Evaluation](handoff/evaluation.json) |
 | P4.1–P4.7 | Accounts, alternatives, ranking, drafts, reviews, exports and timeline | Implemented for the synthetic case. Live alternatives depend on local inference | [Handoff](handoff/README.md) |
 | P4.6 | Readable PDF report | Done 29 Nov: integrity banner, verdict counts, findings by speaker with cited file and row, alerts, reviews from the chain, request drafts, full SHA-256 table, checklist. 4 A4 pages, Edge 1.1 s. Sample regenerated | `report_html()`, `tests/test_report.py`, [sample PDF](handoff/sample-report.pdf) |
 | P4.7 | Visual timeline | Done 29 Nov on branch `p4.7-visual-timeline`: range bars per source, calibration toggle moves CAM-B 22:05:40 → 22:12:40 ± 60 s, bars open source rows | `frontend/timeline.js` |
 | P5.1 | Mentor feedback | Open | Requires checkpoint feedback |
-| P5.3 | Offline fallback | Cached claim annotations and evidence-bound templates | Model-free browser walkthrough |
-| P5.4 | Demo verification | Three browser runs passed with loopback only. Native Windows walkthrough passed 28 Nov: 12/12 hashes, 18 findings (8/5/2/3), row 22 highlight, calibration toggle, V-03 rejection, Edge PDF in 1.3 s. Presenting-laptop Wi-Fi-off check open | [Offline verification](handoff/offline-verification.md) |
+| P5.3 | Offline fallback | Done. The workspace and report label cached claims. Cached mode uses bundled annotations and evidence-bound templates. Uncached statements can be entered manually | [Offline verification](handoff/offline-verification.md) |
+| P5.4 | Demo verification | Two Linux audits each passed three browser runs with loopback only. Native Windows walkthrough passed 28 Nov. Presenting-laptop Wi-Fi-off check open | [Offline verification](handoff/offline-verification.md) |
 | P5.5 | Stretch features | Deferred | |
+| Phase 5 freeze | Tag and distribute the frozen build | Open | Create the `final` tag and copy the build to two laptops and a USB drive after the acceptance runs |
 | Security | Review and fixes | Done 28 Nov: 10 findings, 8 fixed with regression tests, rest accepted or mitigated | [Security review](SECURITY.md), `tests/test_security.py` |
 | P6.1–P6.3 | Recording, pitch and demo materials | Five-minute backup and local handoff prepared. Organiser package and freeze pending | [Handoff](handoff/README.md) |
 | P6.4 | Team rehearsals | Open | Requires presenters |

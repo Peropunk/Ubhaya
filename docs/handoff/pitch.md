@@ -40,8 +40,10 @@ verification by an authorised reviewer.
 | Planted contradictions found | 5 |
 | False claim contradictions | 0 |
 
-Both tested local models exceeded the latency target in the live benchmark.
-The recorded demo uses the bundled claim annotations.
+The [saved evaluation](evaluation.json) also records the flagged V-03 timeline
+alert and the manual-time requirement for the blurry frame. Both tested local
+models exceeded the latency target in the live benchmark. The demo uses the
+bundled claim annotations.
 
 ## 6. Export and discuss
 

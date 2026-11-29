@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.analysis import analyze, case_claims, requests
+from app.analysis import analyze, report
 from app.config import DEMO_CASE_DIR
 from app.db import connect, fetch_all
 from app.demo import load_demo
@@ -19,8 +19,9 @@ def evaluate():
         case = load_demo(conn)["case"]
         sources = fetch_all(conn, "SELECT s.id,a.filename FROM statements s JOIN artifacts a ON s.artifact_id=a.id WHERE s.case_id=?", (case["id"],))
     analyze(case["id"])
+    result = report(case["id"])
     speakers = {s["id"]: Path(s["filename"]).stem for s in sources}
-    actual = {(speakers[c["statement_id"]], c["char_start"], c["char_end"]): c for c in case_claims(case["id"])}
+    actual = {(speakers[c["statement_id"]], c["char_start"], c["char_end"]): c for c in result["claims"]}
     key = json.loads((DEMO_CASE_DIR / "answers.json").read_text(encoding="utf-8"))
     expected = {(c["statement"], c["char_start"], c["char_end"]): c for c in key["claims"]}
     common = actual.keys() & expected.keys()
@@ -28,10 +29,24 @@ def evaluate():
     errors = [expected[k]["id"] for k in common if actual[k]["finding"]["verdict"] != expected[k]["expected_verdict"]]
     contradictions = {k for k,c in actual.items() if c["finding"]["verdict"] == "contradicted"}
     planted = {k for k,c in expected.items() if c["expected_verdict"] == "contradicted"}
+    artifacts = {a["id"]: a["filename"] for a in result["artifacts"]}
+    events = {e["id"]: e for e in result["events"]}
+    alerted_sources = set()
+    for alert in result["observations"]:
+        for event_id in alert["event_ids"]:
+            event = events[event_id]
+            locator = event["locator"].replace(" ", "")
+            alerted_sources.add(f"{artifacts[event['artifact_id']]}#{locator}")
+    manual_time_files = {artifacts[aid] for aid in result["manual_time_required"]}
+    false_alarm = key["planted"]["false_alarm"]
+    known_failure = key["planted"]["known_failure"]
     return dict(claim_sources=dict(Counter(c["source"] for c in actual.values())), found=len(common), missed=sorted(misses),
                 extra=len(actual.keys()-common), correct_verdicts=len(common)-len(errors), expected=len(expected),
                 incorrect_verdicts=sorted(errors), contradictions_found=len(contradictions & planted),
-                false_contradictions=len(contradictions-planted), top_requests=[r["catalogue_id"] for r in requests(case["id"])[:3]])
+                false_contradictions=len(contradictions-planted),
+                false_alarm=dict(source=false_alarm, flagged=false_alarm in alerted_sources),
+                known_failure=dict(source=known_failure, manual_time_required=known_failure in manual_time_files),
+                top_requests=[r["catalogue_id"] for r in result["requests"][:3]])
 
 
 def benchmark(models):
@@ -60,4 +75,9 @@ def benchmark(models):
 if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         os.environ["UBHAYA_DATA_DIR"] = directory
-        print(json.dumps(benchmark(sys.argv[2:]) if sys.argv[1:2] == ["--benchmark"] else evaluate(), indent=2))
+        if sys.argv[1:2] == ["--benchmark"]:
+            results = benchmark(sys.argv[2:])
+        else:
+            os.environ["UBHAYA_EXTRACT_MODE"] = "cached"
+            results = evaluate()
+        print(json.dumps(results, indent=2))

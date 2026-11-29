@@ -1,4 +1,4 @@
-"""Validated claim extraction through the laptop's local Ollama service."""
+"""Validated claim extraction from bundled annotations or local Ollama."""
 import hashlib
 import json
 import os
@@ -77,23 +77,35 @@ def extract_statement(conn: sqlite3.Connection, case_id: str, statement_id: str)
     existing = fetch_all(conn, query, (statement_id,))
     if existing:
         return existing
-    config = fetch_one(conn, "SELECT path FROM artifacts WHERE case_id=? AND type='site_config' ORDER BY id LIMIT 1", (case_id,))
-    date = json.loads(Path(config["path"]).read_text(encoding="utf-8")).get("case_date") if config else None
-    digest = hashlib.sha256(statement["text"].encode()).hexdigest()
-    cache = REPO_ROOT / "cache" / f"{digest}.json"
-    source = "llm"
-    if os.getenv("UBHAYA_EXTRACT_MODE", "cached") == "cached" and cache.exists():
+    if os.getenv("UBHAYA_EXTRACT_MODE", "cached") == "live":
+        config = fetch_one(conn, "SELECT path FROM artifacts WHERE case_id=? AND type='site_config' ORDER BY id LIMIT 1", (case_id,))
+        date = json.loads(Path(config["path"]).read_text(encoding="utf-8")).get("case_date") if config else None
+        result = extract_claims(statement, date)
+        source = "llm"
+    else:
+        statement_text = statement["text"]
+        digest = hashlib.sha256(statement_text.encode()).hexdigest()
+        cache = REPO_ROOT / "cache" / f"{digest}.json"
+        try:
+            rows = json.loads(cache.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise ValueError(
+                f"No cached claims for {statement['speaker']}. Add manual claims in Statements or enable live extraction."
+            ) from exc
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Cannot read cached claims for {statement['speaker']}.") from exc
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"Invalid cached claims for {statement['speaker']}.")
         result = []
-        for row in json.loads(cache.read_text(encoding="utf-8")):
+        for row in rows:
             # Keep only validated fields: cache keys become SQL column names on insert.
             claim = ExtractedClaim.model_validate(row).model_dump()
             start, end = row.get("char_start"), row.get("char_end")
-            if type(start) is not int or type(end) is not int or statement["text"][start:end] != claim["quote"]:
+            if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(statement_text)
+                    or statement_text[start:end] != claim["quote"]):
                 raise ValueError("Cached quote does not match its source")
             result.append(dict(claim, char_start=start, char_end=end))
         source = "cached"
-    else:
-        result = extract_claims(statement, date)
     conn.execute("BEGIN IMMEDIATE")
     existing = fetch_all(conn, query, (statement_id,))
     if existing:

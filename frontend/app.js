@@ -317,6 +317,7 @@ async function openClaim(id) {
   content.replaceChildren(
     el("blockquote", {}, data.claim.quote),
     el("p", {}, el("span", {class:"badge "+f.verdict}, VERDICT[f.verdict]),
+      data.claim.source === "cached" ? el("span", {class:"badge"}, "Cached claim") : "",
       f.strength ? " Evidence strength: " + f.strength : ""),
     why, sources,
     ...data.reviews.map(r => el("p", {}, r.reviewer + " (" + r.decision + "): " + r.reason)),
@@ -326,7 +327,10 @@ async function openClaim(id) {
   if (["uncertain","contradicted"].includes(f.verdict)) {
     more.append(el("button",{onclick:async ev=>{
       ev.target.disabled=true;
-      try{await submit("/claims/"+id+"/alternatives");if (request===claimViewRequest) await openClaim(id);}
+      try {
+        await submit("/claims/"+id+"/alternatives");
+        if (panel.open && request === claimViewRequest) await openClaim(id);
+      }
       catch(err){more.append(el("p",{},err.message));ev.target.disabled=false;}
     }},"Suggest alternatives"));
   }
@@ -340,11 +344,14 @@ async function refreshAnalysis(cid) {
     api(base+"/timeline?calibrated="+$("#calibrated").checked),api(base+"/observations?calibrated="+$("#calibrated").checked)]);
   if (state.caseId!==cid) return;
   const findings = claims.filter(c => c.finding);
+  const cachedCount = findings.filter(c => c.source === "cached").length;
   $("#analysis-status").textContent = findings.length
     ? findings.length + " findings"
     : "Run analysis to check claims against the evidence.";
-  $("#verdict-summary").replaceChildren(...(findings.length ? Object.entries(VERDICT).map(([key, label]) =>
+  const summary = $("#verdict-summary");
+  summary.replaceChildren(...(findings.length ? Object.entries(VERDICT).map(([key, label]) =>
     el("span", {class:"badge "+key}, findings.filter(c => c.finding.verdict === key).length+" "+label.toLowerCase())) : []));
+  if (cachedCount) summary.append(el("span", {class:"badge"}, cachedCount + (cachedCount === 1 ? " cached claim" : " cached claims")));
   state.requests=requests;
   const statements=$("#statements");
   statements.replaceChildren(...state.statements.map(s=>{

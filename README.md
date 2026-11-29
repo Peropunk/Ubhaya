@@ -137,11 +137,13 @@ interface.
 
 ## Optional live extraction with Ollama
 
-The standard demo uses the bundled annotations and can run with Ollama closed.
+The standard demo uses bundled annotations with Ollama closed. The Statements
+summary, claim details and PDF label claims loaded from the bundle as cached.
+For a statement without bundled annotations or saved claims, use **Add manual
+claim** in Statements or enable live extraction.
+
 Live extraction and live alternative suggestions call the Ollama service at
-`127.0.0.1:11434` on the laptop running UBHAYA. A statement with neither a
-bundled annotation nor saved claims can also need Ollama for automatic
-extraction. You can enter manual claims in **Statements**.
+`127.0.0.1:11434` on the laptop running UBHAYA.
 
 To try live mode, start Ollama and make sure `ollama list` shows the model you
 want to use. The examples use `gemma:2b`. Substitute the exact installed model
@@ -211,7 +213,7 @@ macOS, use `.venv/bin/python`.
 | `python manage.py load-demo` | Loads the synthetic case if it is absent. |
 | `python manage.py verify` | Re-hashes stored artifacts and checks each case's audit chain. |
 | `python manage.py test` | Runs the Python tests. GitHub Actions runs setup and tests on Windows and Linux. |
-| `python eval/run_eval.py` | Scores the cached demo in a temporary database. Expected result is 18 correct verdicts, five planted contradictions, and zero false contradictions. Run from a terminal with the default extraction mode. |
+| `python eval/run_eval.py` | Scores the cached demo in a temporary database. Expected results include 18 correct verdicts, five planted contradictions, zero false claim contradictions, a V-03 timeline alert and a manual-time flag for the blurry frame. |
 | `python manage.py make-demo` | Regenerates the synthetic fixtures in `data/demo_case/`. |
 
 `load-demo --fresh` deletes the configured SQLite database, including all cases
